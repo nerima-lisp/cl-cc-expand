@@ -99,7 +99,16 @@
     # repository's default branch and would change this build without
     # warning.
     cl-nix-forge = {
-      url = "github:nerima-lisp/cl-nix-forge/950a8224940539a97c112a6b872f0ae5b6c115db";
+      url = "github:nerima-lisp/cl-nix-forge/v0.8.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.orgsite.follows = "orgsite";
+    };
+
+    # Followed by cl-nix-forge for its docs support. This repository has no
+    # documentation site, but keeping orgsite as a top-level input keeps the
+    # lock file to one orgsite revision.
+    orgsite = {
+      url = "github:nerima-lisp/orgsite/v0.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -141,6 +150,7 @@
       cl-host-kit,
       cl-weave,
       cl-nix-forge,
+      orgsite,
       paredit-cli,
       treefmt-nix,
     }:
@@ -174,7 +184,6 @@
       root = ./.;
       sourceInclude = [
         ./t/export-surface.txt
-        ./CHANGELOG.md
       ];
 
       meta = {
@@ -338,6 +347,11 @@
       # runs cannot drift apart.
       timeoutSeconds = testTimeout;
 
+      # No `docs` attribute: this extraction did not stand up a documentation
+      # site, so the preset's default `docs = null` omits the docs package and
+      # its check entirely. The glossary under docs/src is feature-lint input
+      # only.
+
       # ONE treefmt evaluation drives `nix fmt` and the `checks.formatting`
       # gate, so the formatter and the CI gate can never disagree about what
       # "formatted" means. Scope stays the preset's Nix-only default:
@@ -353,8 +367,8 @@
           feature-lint = ctx.cl.mkFeatureLintCheck {
             src = ./.;
             featureDefinitions = "nix/feature-dependencies.sexp";
-            glossary = "docs/src/reference/glossary.md";
-            glossaryHeadingPrefix = "## ";
+            glossary = "docs/src/reference/glossary.org";
+            glossaryHeadingPrefix = "* ";
             exportSurface = "t/export-surface.txt";
             mode = "strict";
             legacyInternalRefs = "t/legacy-internal-refs.sexp";
