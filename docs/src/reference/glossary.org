@@ -1,3 +1,5 @@
+#+TITLE: Glossary
+
 This glossary describes feature implementation boundaries in this repository. A package name identifies the feature's implementation namespace; it does not imply every listed form is exported there. “Key types” and “Key functions” name exported symbols; “Key forms” lists forms implemented by the feature.
 
 * expander

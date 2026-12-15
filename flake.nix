@@ -32,7 +32,7 @@
       flake = false;
     };
     cl-process-kit = {
-      url = "github:nerima-lisp/cl-process-kit/v3.4.0";
+      url = "github:nerima-lisp/cl-process-kit/v3.4.4";
       flake = false;
     };
     cl-codec-kit = {
@@ -50,7 +50,7 @@
       flake = false;
     };
     cl-concurrent-kit = {
-      url = "github:nerima-lisp/cl-concurrent-kit/v0.6.1";
+      url = "github:nerima-lisp/cl-concurrent-kit/v0.8.0";
       flake = false;
     };
     cl-json-kit = {
@@ -68,7 +68,7 @@
       flake = false;
     };
     cl-tty-kit = {
-      url = "github:nerima-lisp/cl-tty-kit/v1.6.1";
+      url = "github:nerima-lisp/cl-tty-kit/v1.10.0";
       flake = false;
     };
 
@@ -86,7 +86,7 @@
     # Test-only: cl-weave is the org's test framework. Pinned to its release
     # tag, which is what every other repository in the org references.
     cl-weave = {
-      url = "github:nerima-lisp/cl-weave/v1.4.0";
+      url = "github:nerima-lisp/cl-weave/v1.7.0";
       flake = false;
     };
 
@@ -157,9 +157,10 @@
     let
       lib = nixpkgs.lib;
 
-      # The package, checks, apps, and dev shell are declared only for
-      # x86_64-linux, which is the CI target.
-      systems = [ "x86_64-linux" ];
+      systems = [
+        "x86_64-linux"
+        "aarch64-darwin"
+      ];
 
       # cl-cc-expand's suite is ported from the monorepo's
       # packages/expand/tests/ via cl-cc-type's shim pattern. It is larger
@@ -347,10 +348,10 @@
       # runs cannot drift apart.
       timeoutSeconds = testTimeout;
 
-      # No `docs` attribute: this extraction did not stand up a documentation
-      # site, so the preset's default `docs = null` omits the docs package and
-      # its check entirely. The glossary under docs/src is feature-lint input
-      # only.
+      docs = {
+        root = ./docs;
+        inherit orgsite;
+      };
 
       # ONE treefmt evaluation drives `nix fmt` and the `checks.formatting`
       # gate, so the formatter and the CI gate can never disagree about what
